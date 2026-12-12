@@ -191,9 +191,12 @@ function MHNoticeQueue:update(dt)
         return
     end
 
+    -- Nothing waiting: skip the blocked check. isBlocked builds a closure and a
+    -- pcall on every call, and this tick runs every frame, so asking it while the
+    -- queue is empty (the usual case) is pure per-frame garbage.
+    if #self.queue == 0 then return end
     -- Queue silently while the tablet or a menu is up; surface after it closes.
     if self:isBlocked() then return end
-    if #self.queue == 0 then return end
 
     self.current = table.remove(self.queue, 1)
     self.timer   = MHNoticeQueue.SHOW_MS
