@@ -26,6 +26,27 @@ function parseDeps(src) {
   return m[1].split(",").map((s) => s.trim()).filter(Boolean);
 }
 
+// A test may also declare plain repo files it needs as data (docs, XML):
+//   --!read: README.md, modDesc.xml
+// They are handed to the test as READ_FILES["README.md"] = "<contents>"; the
+// sandbox has no io.open, and nothing is loaded as code.
+function parseReads(src) {
+  const m = src.match(/--!read:[ \t]*(.+)/);
+  if (!m) return [];
+  return m[1].split(",").map((s) => s.trim()).filter(Boolean);
+}
+
+// Emit a file's bytes as a Lua string literal with decimal escapes, so no
+// character in the file (quotes, brackets, newlines, UTF-8) can end it early.
+function luaStr(v) {
+  let o = '"';
+  for (const b of Buffer.from(v, "utf8")) o += "\\" + String(b).padStart(3, "0");
+  return o + '"';
+}
+function luaTable(obj) {
+  return "{" + Object.entries(obj).map(([k, v]) => `[${luaStr(k)}]=${luaStr(v)}`).join(",") + "}";
+}
+
 // Run one Lua program string, return { rc, out } with stdout captured.
 function runLua(program) {
   let out = "";
@@ -66,6 +87,19 @@ for (const tf of testFiles) {
       console.log(c.red(`✗ ${tf}: cannot read declared dependency '${d}'`));
       hadError = true;
     }
+  }
+  const reads = parseReads(testSrc);
+  if (reads.length > 0) {
+    const files = {};
+    for (const r of reads) {
+      try {
+        files[r] = readFileSync(join(REPO_ROOT, r), "utf8");
+      } catch {
+        console.log(c.red(`✗ ${tf}: cannot read declared file '${r}'`));
+        hadError = true;
+      }
+    }
+    parts.push(`READ_FILES = ${luaTable(files)}`);
   }
   parts.push(`-- <<< test: ${tf} >>>\n` + testSrc);
   parts.push("\nT.summary()\n");
