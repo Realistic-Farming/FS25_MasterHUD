@@ -11,8 +11,8 @@ There are no settings and nothing to configure. Install it, keep it loaded, and 
 
 | Key | Action |
 |-----|--------|
-| `Shift+H` | Hide / show every suite HUD at once (`MH_TOGGLE_ALL_HUDS`) |
-| *Edit HUD Layout* action | Toggle suite layout edit mode - every registered companion HUD outlines in orange and can be dragged with the mouse; exiting saves positions (`MH_EDIT_HUDS`, no default key - assign one under Options > Controls > Mods) |
+| `Right Shift + G` | Hide / show every suite HUD at once (`MH_TOGGLE_ALL_HUDS`) |
+| `Right Shift + B` | Toggle suite layout edit mode - every registered companion HUD outlines in orange and can be dragged with the mouse; exiting saves positions (`MH_EDIT_HUDS`; rebind both keys under Options > Controls > Mods) |
 
 ## How companion mods use it
 
